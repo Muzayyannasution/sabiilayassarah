@@ -1,0 +1,28 @@
+node_modules/
+# Kredensial & Environment Variables (WAJIB)
+.env
+.env.*
+!.env.example
+# Sertifikat SSL / Kunci Rahasia (misal ca.pem dari Aiven)
+*.pem
+*.key
+*.crt
+# Database lokal, backup & data santri (privasi)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sql
+*.xlsx
+*.xls
+*.csv
+# Dependencies & hasil build
+node_modules/
+dist/
+build/
+# Log & file sistem/editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
