@@ -35,8 +35,26 @@ app.use(
 );
 app.use(express.json());
 
+// Pastikan DB sudah terinisialisasi sekali saat cold start di Vercel
+let dbInitPromise = null;
+app.use(async (req, res, next) => {
+  try {
+    if (!dbInitPromise) {
+      dbInitPromise = initDB().catch((err) => {
+        dbInitPromise = null; // reset biar request berikutnya bisa coba ulang
+        throw err;
+      });
+    }
+    await dbInitPromise;
+    next();
+  } catch (err) {
+    console.error('Gagal koneksi ke MySQL:', err.message);
+    res.status(500).json({ error: 'Gagal terhubung ke database.' });
+  }
+});
+
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', pesan: 'API Sabiilayassarah berjalan.' });
+  res.json({ status: 'ok', pesan: 'API Sabiilayassarah berjalan di Vercel.' });
 });
 
 app.get('/api/status', (req, res) => {
@@ -59,13 +77,18 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
 });
 
-initDB()
-  .then(() => {
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`Server berjalan di port ${PORT}`);
+// Hanya listen saat dijalankan lokal (npm run dev / npm start)
+if (require.main === module) {
+  initDB()
+    .then(() => {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`Server berjalan di port ${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Gagal koneksi ke MySQL:', err.message);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('Gagal koneksi ke MySQL:', err.message);
-    process.exit(1);
-  });
+}
+
+module.exports = app;
